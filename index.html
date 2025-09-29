@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>My S3 Static Site</title>
+  <meta name="description" content="A simple static site hosted on Amazon S3." />
+  <link rel="icon" href="data:;base64,=" />
+
+  <!-- Simple styling (all inline so this is a single file) -->
+  <style>
+    :root{
+      --bg:#0f1724; --card:#0b1220; --accent:#06b6d4; --muted:#9aa4b2; --glass: rgba(255,255,255,0.03);
+      --radius:14px; font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%; margin:0; background:
+      radial-gradient(1200px 600px at 10% 10%, rgba(6,182,212,0.06), transparent 6%),
+      linear-gradient(180deg,#071026 0%, #07102a 60%);
+      color:#e6eef6; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;}
+    .container{max-width:980px; margin:48px auto; padding:24px;}
+    header{display:flex; align-items:center; justify-content:space-between; gap:16px}
+    .brand{display:flex; align-items:center; gap:12px}
+    .logo{
+      width:44px; height:44px; display:inline-grid; place-items:center;
+      background:linear-gradient(135deg,var(--accent),#7c3aed); border-radius:10px; font-weight:700;
+      box-shadow: 0 6px 20px rgba(2,6,23,0.6);
+    }
+    h1{margin:0; font-size:20px; letter-spacing:-0.2px}
+    p.lead{margin:8px 0 0; color:var(--muted); font-size:14px}
+
+    main{margin-top:28px; display:grid; grid-template-columns:1fr 320px; gap:20px;}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:var(--radius); padding:20px; box-shadow: 0 6px 30px rgba(2,6,23,0.6);}
+    .hero{padding:28px}
+    .hero h2{margin:0 0 12px; font-size:28px}
+    .hero p{margin:0 0 18px; color:var(--muted); line-height:1.5}
+    .buttons{display:flex; gap:10px; flex-wrap:wrap}
+    .btn{
+      display:inline-block; padding:10px 14px; border-radius:12px; text-decoration:none; font-weight:600;
+      background:linear-gradient(90deg,var(--accent),#7c3aed); color:#021426;
+      box-shadow: 0 6px 18px rgba(6,182,212,0.08);
+    }
+    .mutebtn{background:transparent; color:var(--muted); border:1px solid rgba(255,255,255,0.04); padding:9px 12px}
+
+    .meta{font-size:13px; color:var(--muted); margin-top:12px}
+    .sidebar .card + .card{margin-top:16px}
+    .feature-list{display:grid; gap:10px; margin-top:12px}
+    .feature{
+      background:var(--glass); padding:12px; border-radius:10px; display:flex; gap:12px; align-items:center;
+      border:1px solid rgba(255,255,255,0.02);
+    }
+    .feature .num{width:36px;height:36px;border-radius:8px; display:grid;place-items:center;background:rgba(255,255,255,0.03)}
+    footer{margin-top:40px; text-align:center; color:var(--muted); font-size:13px}
+    code{background:rgba(255,255,255,0.03); padding:2px 6px; border-radius:6px; font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", monospace;}
+    @media (max-width:880px){
+      main{grid-template-columns:1fr}
+      .container{margin:20px}
+    }
+  </style>
+</head>
+<body>
+  <div class="container" role="main">
+    <header>
+      <div class="brand" aria-label="Site brand">
+        <div class="logo" aria-hidden="true">S3</div>
+        <div>
+          <h1>Static S3 Site</h1>
+          <p class="lead">A single-file index.html ready for Amazon S3 static hosting</p>
+        </div>
+      </div>
+      <nav aria-label="Top actions">
+        <a class="mutebtn" href="#docs">Docs</a>
+        <a class="btn" href="#" id="open-site">Open Site</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="card hero" aria-labelledby="hero-title">
+        <h2 id="hero-title">Welcome — Hosted on S3</h2>
+        <p>This is a starter `index.html` you can use for Amazon S3 static website hosting. The file is fully self-contained (CSS + JS inline) so you only need to upload this one file as your index document.</p>
+
+        <div class="buttons">
+          <a class="btn" href="#howto">How to configure</a>
+          <a class="mutebtn" href="#tips">S3 Tips</a>
+        </div>
+
+        <div class="meta" id="site-info">
+          <div>Current URL: <code id="current-url">loading...</code></div>
+          <div style="margin-top:8px">Index file: <code>index.html</code> — Error file (optional): <code>error.html</code></div>
+        </div>
+
+        <section style="margin-top:18px">
+          <h3 style="margin:0 0 10px">Quick features</h3>
+          <div class="feature-list">
+            <div class="feature"><div class="num">1</div><div><strong>Single-file</strong> — works without external assets</div></div>
+            <div class="feature"><div class="num">2</div><div><strong>Responsive</strong> — mobile-friendly layout</div></div>
+            <div class="feature"><div class="num">3</div><div><strong>Accessible</strong> — semantic markup and ARIA labels</div></div>
+          </div>
+        </section>
+      </section>
+
+      <aside class="sidebar">
+        <div class="card">
+          <h4 style="margin:0 0 8px">How to configure S3</h4>
+          <ol style="margin:0 0 8px 18px; color:var(--muted); font-size:14px">
+            <li>Create an S3 bucket (name = your hostname if using website endpoint with a custom domain)</li>
+            <li>Upload <code>index.html</code> to the bucket</li>
+            <li>Enable **Properties → Static website hosting** and set Index document to <code>index.html</code></li>
+            <li>Make objects publicly readable (or use CloudFront with Origin Access Identity)</li>
+          </ol>
+          <div style="font-size:13px; color:var(--muted)">Tip: For production use CloudFront in front of S3 to get HTTPS and better cache control.</div>
+        </div>
+
+        <div class="card" id="tips">
+          <h4 style="margin:0 0 8px">S3 hosting tips</h4>
+          <ul style="margin:0 0 0 18px; color:var(--muted); font-size:14px">
+            <li>Set correct Content-Type metadata for files (e.g., <code>text/html</code> for HTML)</li>
+            <li>Use cache-control headers for long-lived assets</li>
+            <li>When using single-page apps: set error document to <code>index.html</code> to enable client-side routing</li>
+          </ul>
+        </div>
+      </aside>
+    </main>
+
+    <footer>
+      <div>© <span id="year"></span> Your Company — Static site hosted on Amazon S3</div>
+      <div style="margin-top:8px; color:var(--muted)">Need to add analytics or forms? You can include them as external scripts or serverless endpoints.</div>
+    </footer>
+  </div>
+
+  <!-- Small JS for interactivity and showing the current URL -->
+  <script>
+    (function(){
+      // Fill year
+      document.getElementById('year').textContent = new Date().getFullYear();
+
+      // Show current URL (useful to confirm endpoint after upload)
+      var urlEl = document.getElementById('current-url');
+      try {
+        // If hosted directly, window.location will contain the endpoint
+        var current = window.location.href;
+        urlEl.textContent = current;
+      } catch (e) {
+        urlEl.textContent = 'unknown';
+      }
+
+      // "Open Site" button convenience: navigate to root (works after upload)
+      document.getElementById('open-site').addEventListener('click', function(e){
+        e.preventDefault();
+        window.location.href = window.location.origin + window.location.pathname.replace(/[^\/]*$/, '');
+      });
+
+      // Small accessibility improvement: focus outline visibility only when using keyboard
+      function handleFirstTab(e) {
+        if (e.key === 'Tab') {
+          document.body.classList.add('user-is-tabbing');
+          window.removeEventListener('keydown', handleFirstTab);
+        }
+      }
+      window.addEventListener('keydown', handleFirstTab);
+    })();
+  </script>
+</body>
+</html>
